@@ -103,6 +103,7 @@ jobs:
             echo "README stats unchanged"
           else
             git commit -m "Update run stats in README"
+            git pull --rebase origin main
             git push
           fi
 
