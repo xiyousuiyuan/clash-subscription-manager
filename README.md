@@ -84,7 +84,7 @@ python -m clash_aggregator.main
 
 - 解析器非万能转换器，不支持的高级传输被跳过；优先用机场签发 YAML。区域分组按名称而非地理。
 - v2ray 订阅无法表达的节点（特殊插件/传输）仅在 `v2ray.txt` 中跳过，Clash 配置不受影响。
-- runner 测速是云端快照，不保证中国大陆连通性。规则：私有网段 + GEOSITE/GEOIP CN 直连，其余走`节点选择`；geo 数据取自 MetaCubeX meta-rules-dat（jsDelivr 镜像），DNS 国内 DoH + 国外 DoH fallback 防污染误判。
+- runner 测速是云端快照，不保证中国大陆连通性。规则：私有网段 + GEOSITE/GEOIP CN 直连，其余走`节点选择`；geo 数据取自 MetaCubeX meta-rules-dat（jsDelivr 镜像）。DNS 仅国内 DoH；`GEOIP,CN` 带 no-resolve，国外域名经 fake-ip 交由代理远端解析，避免污染与解析等待。
 - 仅从 MetaCubeX 官方 release 下载 Mihomo；不从订阅源下载可执行文件。
 - 订阅 URL/配置/状态/token 一律不提交；公开仓库日志勿回显 secret；泄露在源头轮换。
 - `report.json` 仅含数量/延迟时可公开；加入节点名等元数据则停止公开。

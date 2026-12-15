@@ -45,15 +45,15 @@ def build_config(nodes, settings):
                 "fake-ip-range": "198.18.0.1/16",
                 "fake-ip-filter": ["*.lan", "*.local", "+.msftconnecttest.com", "+.msftncsi.com"],
                 "default-nameserver": ["223.5.5.5", "119.29.29.29"],
-                "nameserver": ["https://223.5.5.5/dns-query", "https://120.53.53.53/dns-query"],
-                "fallback": ["https://1.1.1.1/dns-query", "https://8.8.8.8/dns-query"],
-                "fallback-filter": {"geoip": True, "geoip-code": "CN"}},
+                "nameserver": ["https://223.5.5.5/dns-query", "https://120.53.53.53/dns-query"]},
         "proxies": nodes, "proxy-groups": groups,
         "rules": [
             "GEOSITE,private,DIRECT",
             "GEOSITE,cn,DIRECT",
             "GEOIP,private,DIRECT,no-resolve",
-            "GEOIP,CN,DIRECT",
+            # no-resolve: foreign fake-ip domains skip local DNS (polluted or
+            # slow on CN networks) and are resolved remotely by the proxy.
+            "GEOIP,CN,DIRECT,no-resolve",
             "MATCH,节点选择",
         ]
     }
