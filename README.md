@@ -26,6 +26,7 @@ Python + Mihomo 订阅聚合流水线：收集授权订阅 → 解析 → 去重
 - 多目标实测：节点须 **Google/X/Pixiv/ChatGPT 全部可达** 才入选；延迟取四目标平均。
 - 失败隔离 / 连续成功恢复，状态用 `actions/cache` 跨运行持久化。
 - 分组：`自动选择`(url-test)、`速度排序`(select，按实测速度升序)、区域组、`全部节点`。
+- 内置分流规则：私有网段与 GEOSITE/GEOIP 中国域名/IP 直连，其余走`节点选择`；geo 数据自动更新。
 - 同步生成 v2ray 订阅（base64 分享链接），与 Clash 配置同目录发布，节点与排序一致。
 - 每 2 小时 + push + 手动触发；每次运行把统计写回本文「运行统计」章节。
 
@@ -87,7 +88,7 @@ python -m clash_aggregator.main
 
 - 解析器非万能转换器，不支持的高级传输被跳过；优先用机场签发 YAML。区域分组按名称而非地理。
 - v2ray 订阅无法表达的节点（特殊插件/传输）仅在 `v2ray.txt` 中跳过，Clash 配置不受影响。
-- runner 测速是云端快照，不保证中国大陆连通性；默认规则 `MATCH,节点选择`，请自行加合规路由。
+- runner 测速是云端快照，不保证中国大陆连通性。规则：私有网段 + GEOSITE/GEOIP CN 直连，其余走`节点选择`；geo 数据取自 MetaCubeX meta-rules-dat（jsDelivr 镜像），DNS 国内 DoH + 国外 DoH fallback 防污染误判。
 - 仅从 MetaCubeX 官方 release 下载 Mihomo；不从订阅源下载可执行文件。
 - 订阅 URL/配置/状态/token 一律不提交；公开仓库日志勿回显 secret；泄露在源头轮换。
 - `report.json` 仅含数量/延迟时可公开；加入节点名等元数据则停止公开。
