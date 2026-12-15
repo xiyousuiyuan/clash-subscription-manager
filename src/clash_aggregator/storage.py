@@ -14,12 +14,14 @@ def _sub_path() -> str:
     return path or "config.yaml"
 
 
-def publish(config_text, report):
+def publish(config_text, report, v2ray_text=None):
     PAGES_DIR.mkdir(parents=True, exist_ok=True)
 
     dest = PAGES_DIR / _sub_path()
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(config_text, encoding="utf-8")
+    if v2ray_text is not None:
+        (dest.parent / "v2ray.txt").write_text(v2ray_text, encoding="utf-8")
 
     # report.json holds only counts and latencies (no node names, URLs or keys).
     (PAGES_DIR / "report.json").write_text(

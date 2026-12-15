@@ -23,6 +23,7 @@ Python + Mihomo 订阅聚合流水线：收集授权订阅 → 解析 → 去重
 - 多目标实测：节点须 **Google/X/Pixiv/ChatGPT 全部可达** 才入选；延迟取四目标平均。
 - 失败隔离 / 连续成功恢复，状态用 `actions/cache` 跨运行持久化。
 - 分组：`自动选择`(url-test)、`速度排序`(select，按实测速度升序)、区域组、`全部节点`。
+- 同步生成 v2ray 订阅（base64 分享链接），与 Clash 配置同目录发布，节点与排序一致。
 - 每 2 小时 + push + 手动触发；每次运行把统计写回本文「运行统计」章节。
 
 ## 架构
@@ -65,6 +66,9 @@ Settings → Pages → Source 选 **GitHub Actions**；对 fork/首次贡献者�
 3. 订阅 URL：`https://<user>.github.io/<repo>/config.yaml`（有 token 则 `/sub/<token>/config.yaml`）。勿公开贴带 token 的 URL。
 - Windows：Clash Verge Rev → Profiles → New → Remote，粘贴 URL，设更新间隔。
 - Android：FlClash → 添加远程配置，同一 URL。拉取失败则经可信通道下载后本地导入；勿关 TLS 校验。
+4. v2ray 订阅：同目录 `v2ray.txt`（如 `https://<user>.github.io/<repo>/v2ray.txt`，有 token 则 `/sub/<token>/v2ray.txt`）。
+- Windows：v2rayN → 订阅分组 → 添加订阅 URL；Android：v2rayNG / NekoBox → 订阅导入。
+- hysteria2 节点需客户端支持（v2rayN 走 sing-box 内核、NekoBox 原生支持）；纯 Xray 内核客户端会忽略该协议。
 
 ## 本地开发
 
@@ -79,6 +83,7 @@ python -m clash_aggregator.main
 ## 限制与安全
 
 - 解析器非万能转换器，不支持的高级传输被跳过；优先用机场签发 YAML。区域分组按名称而非地理。
+- v2ray 订阅无法表达的节点（特殊插件/传输）仅在 `v2ray.txt` 中跳过，Clash 配置不受影响。
 - runner 测速是云端快照，不保证中国大陆连通性；默认规则 `MATCH,节点选择`，请自行加合规路由。
 - 仅从 MetaCubeX 官方 release 下载 Mihomo；不从订阅源下载可执行文件。
 - 订阅 URL/配置/状态/token 一律不提交；公开仓库日志勿回显 secret；泄露在源头轮换。

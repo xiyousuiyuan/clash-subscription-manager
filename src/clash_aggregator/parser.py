@@ -14,6 +14,9 @@ def _yaml_nodes(text):
 def _parse_ss(uri):
     body = uri[5:].split("#", 1)[0]
     name = unquote(uri.split("#", 1)[1]) if "#" in uri else "SS"
+    query = ""
+    if "?" in body:
+        body, query = body.split("?", 1)
     if "@" in body:
         userinfo, hostpart = body.rsplit("@", 1)
         if ":" not in userinfo:
@@ -25,8 +28,23 @@ def _parse_ss(uri):
         userinfo, hostpart = decoded.rsplit("@", 1)
         method, password = userinfo.split(":", 1)
         host, port = hostpart.rsplit(":", 1)
-    return {"name": safe_name(name), "type": "ss", "server": host.strip("[]"),
+    node = {"name": safe_name(name), "type": "ss", "server": host.strip("[]"),
             "port": int(port), "cipher": method, "password": password, "udp": True}
+    plugin = parse_qs(query).get("plugin", [""])[0]
+    if plugin:
+        parts = plugin.split(";")
+        opts = dict(p.split("=", 1) for p in parts[1:] if "=" in p)
+        if parts[0] == "obfs-local":
+            node["plugin"] = "obfs"
+            node["plugin-opts"] = {"mode": opts.get("obfs", "http"),
+                                   "host": opts.get("obfs-host", "")}
+        elif parts[0] == "v2ray-plugin":
+            node["plugin"] = "v2ray-plugin"
+            node["plugin-opts"] = {"mode": opts.get("mode", "websocket")}
+            for src, dst in (("host", "host"), ("path", "path")):
+                if opts.get(src): node["plugin-opts"][dst] = opts[src]
+            if "tls" in parts[1:]: node["plugin-opts"]["tls"] = True
+    return node
 
 def _parse_vmess(uri):
     payload = uri[8:]

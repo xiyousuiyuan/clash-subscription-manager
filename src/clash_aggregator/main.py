@@ -5,6 +5,7 @@ from .util import fingerprint, safe_name
 from .tester import test_nodes
 from .state import load_state, save_state, update_state
 from .builder import build_config, dump_config
+from .v2ray import build_subscription
 from .storage import publish
 
 def main():
@@ -69,6 +70,8 @@ def main():
     # Validate generated YAML before publishing.
     yaml.safe_load(config_text)
     Path("output/config.yaml").write_text(config_text, encoding="utf-8")
+    v2ray_text = build_subscription(final_nodes)
+    Path("output/v2ray.txt").write_text(v2ray_text, encoding="utf-8")
     report = {
         "config_name": settings["output"].get("config_name", "Clash Subscription Manager"),
         "sources": sources, "raw_nodes": len(raw_nodes),
@@ -82,7 +85,7 @@ def main():
     if not final_nodes:
         raise SystemExit("No nodes passed the quality filter; previous published config remains untouched.")
     if os.getenv("PUBLISH_TO_PAGES", "true").lower() == "true":
-        publish(config_text, report)
+        publish(config_text, report, v2ray_text)
     print(f"Published {len(final_nodes)} nodes.")
 
 if __name__ == "__main__":
