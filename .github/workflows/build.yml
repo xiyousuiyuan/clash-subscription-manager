@@ -15,10 +15,12 @@ on:
 # contents: read  -> checkout the public repo
 # pages: write    -> deploy the Pages artifact
 # id-token: write -> OIDC token required by actions/deploy-pages
+# actions: read   -> deploy-pages lists the uploaded github-pages artifact
 permissions:
   contents: read
   pages: write
   id-token: write
+  actions: read
 
 # Serialize Pages deployments; never cancel a run mid-deploy.
 concurrency:

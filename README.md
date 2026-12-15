@@ -103,6 +103,7 @@ permissions:
   contents: read    # checkout the public repo
   pages: write      # deploy the Pages artifact
   id-token: write   # OIDC token required by actions/deploy-pages
+  actions: read     # deploy-pages lists the uploaded github-pages artifact
 ```
 
 Also check **Settings → Actions → General → Workflow permissions**:
@@ -213,7 +214,7 @@ runs on the GitHub runner.
 - Never echo the tokenized URL or any secret in logs on a public repo.
 - Require approval for fork/first-time-contributor workflow runs; never grant write tokens to
   fork PRs.
-- Keep `permissions:` minimal (`contents: read`, `pages: write`, `id-token: write`).
+- Keep `permissions:` minimal (`contents: read`, `pages: write`, `id-token: write`, `actions: read`).
 - Rotate subscription URLs and node credentials at the source if exposed; copied data cannot be
   recalled.
 - `report.json` is safe to publish only while it contains counts/latencies — if you add node names
