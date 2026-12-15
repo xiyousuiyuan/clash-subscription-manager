@@ -2,13 +2,15 @@
 mihomo:
   test_url: "https://www.gstatic.com/generate_204"
   # A node must reach ALL of these to be published (mean latency used for sorting).
+  # Lightweight same-domain paths keep the test fast; any HTTP response counts
+  # as reachable, so reachability semantics match the full sites.
   test_urls:
     - "https://www.google.com/generate_204"
-    - "https://x.com"
-    - "https://www.pixiv.net"
-    - "https://chatgpt.com"
-  timeout_ms: 7000
-  test_workers: 25
+    - "https://x.com/robots.txt"
+    - "https://www.pixiv.net/robots.txt"
+    - "https://chatgpt.com/robots.txt"
+  timeout_ms: 3500
+  test_workers: 50
   max_latency_ms: 800
   controller_port: 19090
   log_level: "warning"

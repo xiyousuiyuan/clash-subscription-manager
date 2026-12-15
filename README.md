@@ -49,7 +49,7 @@ Python + Mihomo 订阅聚合流水线：收集授权订阅 → 解析 → 去重
 `collector` 最多读 20，需更多在 workflow `env:` 加槽位）；可选 `PAGES_SUB_TOKEN`（≥32 位随机串）。
 
 **`config/settings.yaml`** 关键项：
-- `mihomo.test_urls`：发布前实测目标列表（全可达才入选）；`test_url` 为客户端 url-test 复测目标。
+- `mihomo.test_urls`：发布前实测目标列表（全可达才入选）；用同域轻量路径（generate_204/robots.txt）加速实测，可达性语义不变；`test_url` 为客户端 url-test 复测目标。
 - `mihomo.max_latency_ms`(800)：延迟上限，0 关闭；`timeout_ms`、`test_workers`(≤50)。
 - `filter.max_failures`(3) / `recovery_successes`(2)：隔离与恢复阈值。
 - `filter.max_output_nodes`(1000)：发布上限，0 不限。

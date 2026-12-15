@@ -19,6 +19,7 @@ def test_nodes(nodes, settings):
         cfg = {
             "mixed-port": 17890, "allow-lan": False, "mode": "rule",
             "log-level": "error", "ipv6": False,
+            "tcp-concurrent": True, "unified-delay": True,
             "external-controller": f"127.0.0.1:{port}",
             "secret": secret, "proxies": nodes
         }
