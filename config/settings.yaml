@@ -1,6 +1,12 @@
 # Values can be overridden with environment variables.
 mihomo:
   test_url: "https://www.gstatic.com/generate_204"
+  # A node must reach ALL of these to be published (mean latency used for sorting).
+  test_urls:
+    - "https://www.google.com/generate_204"
+    - "https://x.com"
+    - "https://www.pixiv.net"
+    - "https://chatgpt.com"
   timeout_ms: 7000
   test_workers: 25
   max_latency_ms: 800
@@ -22,6 +28,7 @@ output:
   proxy_groups:
     - "节点选择"
     - "自动选择"
+    - "速度排序"
     - "香港节点"
     - "台湾节点"
     - "日本节点"

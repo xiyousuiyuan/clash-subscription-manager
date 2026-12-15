@@ -59,13 +59,14 @@ GitHub Pages 没有鉴权。从公开仓库发布到公开 Pages，等于把节�
 | `util.py` | base64 解码、`fingerprint()` 指纹、`safe_name()` 名称清洗 |
 | `tester.py` | 启动临时 Mihomo（本地控制器 + 随机 secret），并发调用 `/proxies/<name>/delay` 测延迟 |
 | `state.py` | 节点状态读写与 `update_state()`：连续失败隔离、连续成功恢复 |
-| `builder.py` | 生成 Mihomo 配置：区域分组、`url-test`/`select` 组、DNS、规则 |
+| `builder.py` | 生成 Mihomo 配置：区域分组、`速度排序`/`url-test`/`select` 组、DNS、规则 |
 | `storage.py` | 发布器：把配置/报告/状态页写入本地 `public/` 目录（供 Pages 上传） |
 
 ### 关键机制
 
 - **去重与命名**：按指纹去重；Mihomo 要求代理名唯一，重名时追加指纹前 6 位后缀。
-- **测速**：Mihomo 控制器绑定 `127.0.0.1:<controller_port>`，随机 secret；并发数上限 50；超时/失败记为不可用。
+- **测速**：Mihomo 控制器绑定 `127.0.0.1:<controller_port>`，随机 secret；并发数上限 50。对 `mihomo.test_urls` 逐个目标实测（Google/X/Pixiv/ChatGPT），**全部可达才入选**，任一失败即淘汰（短路，死节点只耗一次超时）；延迟取各目标平均值用于排序。
+- **速度排序分组**：`速度排序` 为 `select` 组，成员按实测延迟升序（快的在前），供手动挑选；`自动选择` 仍为 `url-test` 自动选最快。
 - **状态机**：新节点首次测速成功即入选；被隔离节点需连续 `recovery_successes` 次成功才回归；连续 `max_failures` 次失败被隔离。
 - **筛选排序**：延迟超过 `max_latency_ms` 剔除；按延迟升序；截断到 `max_output_nodes`。
 - **安全阀**：生成后先 `yaml.safe_load` 校验；若零节点通过则运行失败，**保留上次已发布配置**。
@@ -100,8 +101,13 @@ upload-pages-artifact(`public/`) → deploy-pages → 上传诊断工件。
 
 ```yaml
 mihomo:
-  test_url: "https://www.gstatic.com/generate_204"  # 测速目标
-  timeout_ms: 7000        # 单节点测速超时
+  test_url: "https://www.gstatic.com/generate_204"  # 客户端 url-test 复测目标
+  test_urls:              # 发布前实测目标：节点须全部可达才入选
+    - "https://www.google.com/generate_204"
+    - "https://x.com"
+    - "https://www.pixiv.net"
+    - "https://chatgpt.com"
+  timeout_ms: 7000        # 单目标测速超时
   test_workers: 25        # 测速并发（上限 50）
   max_latency_ms: 800     # 延迟上限，0 关闭
   controller_port: 19090  # 临时 Mihomo 控制器端口

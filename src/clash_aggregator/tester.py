@@ -11,6 +11,10 @@ def test_nodes(nodes, settings):
     port = int(settings["mihomo"].get("controller_port", 19090))
     secret = secrets.token_urlsafe(24)
     workers = int(settings["mihomo"].get("test_workers", 25))
+    # A node must reach every target to be considered usable. Fall back to the
+    # single legacy test_url when no list is configured.
+    test_urls = settings["mihomo"].get("test_urls") or [settings["mihomo"]["test_url"]]
+    timeout = settings["mihomo"]["timeout_ms"]
     with tempfile.TemporaryDirectory() as td:
         cfg = {
             "mixed-port": 17890, "allow-lan": False, "mode": "rule",
@@ -35,19 +39,24 @@ def test_nodes(nodes, settings):
 
                 def check(node):
                     name = node["name"]
-                    try:
-                        r = client.get(
-                            f"{base}/proxies/{quote(name, safe='')}/delay",
-                            params={
-                                "url": settings["mihomo"]["test_url"],
-                                "timeout": settings["mihomo"]["timeout_ms"]
-                            }
-                        )
-                        r.raise_for_status()
-                        delay = int(r.json().get("delay", 0))
-                        return {"name": name, "ok": delay > 0, "latency_ms": delay}
-                    except Exception:
-                        return {"name": name, "ok": False, "latency_ms": None}
+                    delays = []
+                    for url in test_urls:
+                        try:
+                            r = client.get(
+                                f"{base}/proxies/{quote(name, safe='')}/delay",
+                                params={"url": url, "timeout": timeout}
+                            )
+                            r.raise_for_status()
+                            delay = int(r.json().get("delay", 0))
+                            if delay <= 0:
+                                return {"name": name, "ok": False, "latency_ms": None}
+                            delays.append(delay)
+                        except Exception:
+                            # Unreachable on any target disqualifies the node;
+                            # stop early so dead nodes cost only one timeout.
+                            return {"name": name, "ok": False, "latency_ms": None}
+                    mean = int(sum(delays) / len(delays))
+                    return {"name": name, "ok": True, "latency_ms": mean}
 
                 # Bound concurrency to avoid overwhelming the ephemeral runner
                 # or the tested endpoints while keeping large feeds practical.
