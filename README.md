@@ -15,7 +15,7 @@
 - 发布节点延迟（四目标平均）：最快 37 ms / 平均 190 ms / 最慢 336 ms
 <!-- STATS:END -->
 
-Python + Mihomo 订阅聚合流水线：收集授权订阅 → 解析 → 去重 → 对 Google/X/Pixiv/ChatGPT 实测 →
+Python + Mihomo 订阅聚合流水线：收集授权订阅 → 解析 → 去重 → 对 Google/X/GitHub/ChatGPT 实测 →
 按失败/恢复状态筛选 → 生成单一 Mihomo YAML → 发布到 **GitHub Pages**。客户端导入公开 HTTPS 订阅即可自动更新。
 
 > ⚠️ **公开即全公开**：公开仓库 + 公开 Pages 无鉴权。`config.yaml` 含节点完整凭据；Actions 工件与日志 likewise 人人可下载/查看。`PAGES_SUB_TOKEN` 只是让 URL 难猜，**不是访问控制**。只发布你愿意完全公开的节点；勿用公共节点跑敏感流量；泄露只能在源头轮换。需真正鉴权请改私有仓库 + 前置代理。
@@ -24,7 +24,7 @@ Python + Mihomo 订阅聚合流水线：收集授权订阅 → 解析 → 去重
 
 - 解析 Clash YAML 与 `ss/vmess/trojan/vless/hysteria2(hy2)` 分享链接、base64 订阅。
 - SHA-256 指纹去重（不含节点名）；重名自动加后缀。
-- 多目标实测：节点须 **Google/X/Pixiv/ChatGPT 全部可达** 才入选；延迟取四目标平均。
+- 多目标实测：节点须 **Google/X/GitHub/ChatGPT 全部可达** 才入选；延迟取四目标平均。
 - 失败隔离 / 连续成功恢复，状态用 `actions/cache` 跨运行持久化。
 - 分组：`自动选择`(url-test)、`速度排序`(select，按实测速度升序)、区域组、`全部节点`。
 - 内置分流规则：私有网段与 GEOSITE/GEOIP 中国域名/IP 直连，其余走`节点选择`；geo 数据自动更新。

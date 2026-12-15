@@ -7,7 +7,7 @@ mihomo:
   test_urls:
     - "https://www.google.com/generate_204"
     - "https://x.com/robots.txt"
-    - "https://www.pixiv.net/robots.txt"
+    - "https://github.com/robots.txt"
     - "https://chatgpt.com/robots.txt"
   timeout_ms: 3500
   test_workers: 50
