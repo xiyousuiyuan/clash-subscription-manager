@@ -113,6 +113,22 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: public
+      # The artifacts API can lag right after upload, making deploy-pages fail
+      # with "Found 0 artifact(s)"; poll until the artifact is visible.
+      - name: Wait for Pages artifact visibility
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 12); do
+            n=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=github-pages" \
+              | python -c 'import json,sys; print(json.load(sys.stdin).get("total_count",0))') || n=0
+            if [ "$n" -ge 1 ]; then echo "github-pages artifact visible"; exit 0; fi
+            echo "artifact not visible yet (attempt $i)"; sleep 5
+          done
+          echo "github-pages artifact never became visible"; exit 1
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
