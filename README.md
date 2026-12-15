@@ -12,7 +12,7 @@ Python + Mihomo 订阅聚合流水线：收集授权订阅 → 解析 → 去重
 - 多目标实测：节点须 **Google/X/Pixiv/ChatGPT 全部可达** 才入选；延迟取四目标平均。
 - 失败隔离 / 连续成功恢复，状态用 `actions/cache` 跨运行持久化。
 - 分组：`自动选择`(url-test)、`速度排序`(select，按实测速度升序)、区域组、`全部节点`。
-- 每 6 小时 + push + 手动触发；每次运行把统计写回本文「运行统计」章节。
+- 每 2 小时 + push + 手动触发；每次运行把统计写回本文「运行统计」章节。
 
 ## 架构
 
@@ -50,7 +50,7 @@ Settings → Pages → Source 选 **GitHub Actions**；对 fork/首次贡献者�
 ## 部署与客户端
 
 1. 公开仓库（默认分支 main）→ Settings → Pages → Source: GitHub Actions。
-2. 配置 secrets → Actions → Run workflow（亦每 6 小时自动）。
+2. 配置 secrets → Actions → Run workflow（亦每 2 小时自动）。
 3. 订阅 URL：`https://<user>.github.io/<repo>/config.yaml`（有 token 则 `/sub/<token>/config.yaml`）。勿公开贴带 token 的 URL。
 - Windows：Clash Verge Rev → Profiles → New → Remote，粘贴 URL，设更新间隔。
 - Android：FlClash → 添加远程配置，同一 URL。拉取失败则经可信通道下载后本地导入；勿关 TLS 校验。
