@@ -36,14 +36,16 @@ def update(readme_path="README.md", report_path="output/report.json"):
     if BEGIN in text and END in text:
         text = re.sub(re.escape(BEGIN) + r".*?" + re.escape(END) + r"\n?", "", text, flags=re.S)
     lines = text.split("\n")
-    idx = 0
+    head_end = 0
     for i, line in enumerate(lines):
         if line.startswith("# "):
-            idx = i + 1
+            head_end = i + 1
             break
-    while idx < len(lines) and lines[idx].strip() == "":
-        idx += 1
-    new = "\n".join(lines[:idx]) + "\n" + section + "\n\n" + "\n".join(lines[idx:])
+    rest_start = head_end
+    while rest_start < len(lines) and lines[rest_start].strip() == "":
+        rest_start += 1
+    head = "\n".join(lines[:head_end])
+    new = (head + "\n\n" if head else "") + section + "\n\n" + "\n".join(lines[rest_start:])
     Path(readme_path).write_text(new, encoding="utf-8")
 
 
