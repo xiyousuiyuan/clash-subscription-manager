@@ -19,7 +19,7 @@ filter:
   # Nodes are quarantined after this many consecutive failed runs.
   max_failures: 3
   # Set to 0 to disable the latency ceiling.
-  max_output_nodes: 300
+  max_output_nodes: 1000
 
 output:
   config_name: "Clash Subscription Manager"

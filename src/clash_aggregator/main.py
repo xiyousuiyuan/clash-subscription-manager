@@ -59,6 +59,7 @@ def main():
             pass
 
     kept.sort(key=lambda x: x[1])
+    passed = len(kept)
     limit = int(settings["filter"].get("max_output_nodes", 300))
     if limit > 0: kept = kept[:limit]
     final_nodes = [x[0] for x in kept]
@@ -72,6 +73,7 @@ def main():
         "config_name": settings["output"].get("config_name", "Clash Subscription Manager"),
         "sources": sources, "raw_nodes": len(raw_nodes),
         "unique_nodes": len(candidates), "tested_nodes": len(results),
+        "passed_nodes": passed,
         "published_nodes": len(final_nodes),
         "latency_ms": [x[1] for x in kept]
     }

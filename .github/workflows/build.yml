@@ -12,12 +12,12 @@ on:
       - ".github/workflows/build.yml"
 
 # Minimum permissions for the official GitHub Pages deployment flow.
-# contents: read  -> checkout the public repo
+# contents: write -> checkout + commit the auto-updated README stats back
 # pages: write    -> deploy the Pages artifact
 # id-token: write -> OIDC token required by actions/deploy-pages
 # actions: read   -> deploy-pages lists the uploaded github-pages artifact
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
   actions: read
@@ -88,6 +88,23 @@ jobs:
 
       - name: Build and test
         run: PYTHONPATH=src python -m clash_aggregator.main
+
+      # Replace the STATS section in README with this run's results and push it
+      # back. README is not in the push paths filter, so this never re-triggers.
+      - name: Update README stats
+        run: PYTHONPATH=src python -m clash_aggregator.readme_stats
+      - name: Commit README stats
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          if git diff --cached --quiet; then
+            echo "README stats unchanged"
+          else
+            git commit -m "Update run stats in README"
+            git push
+          fi
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
