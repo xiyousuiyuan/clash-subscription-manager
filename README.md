@@ -1,5 +1,15 @@
 # Clash Subscription Manager（GitHub Pages 公开版）
 
+<!-- STATS:BEGIN -->
+## 运行统计（每次运行自动替换，勿手改）
+
+- 更新时间（北京时间）：2026-12-15 20:09:00
+- 订阅源：source-1 ok 2407, source-2 ok 345, source-3 ok 493, source-4 ok 500, source-5 ok 60
+- 收集 3805 / 去重 3354 / 实测 3354
+- 四站全可达并通过筛选：520 个；发布 520 个
+- 发布节点延迟（四目标平均）：最快 125 ms / 平均 473 ms / 最慢 798 ms
+<!-- STATS:END -->
+
 Python + Mihomo 订阅聚合流水线：收集授权订阅 → 解析 → 去重 → 对 Google/X/Pixiv/ChatGPT 实测 →
 按失败/恢复状态筛选 → 生成单一 Mihomo YAML → 发布到 **GitHub Pages**。客户端导入公开 HTTPS 订阅即可自动更新。
 
@@ -64,16 +74,6 @@ python -m clash_aggregator.main
 # 预览站点：PUBLISH_TO_PAGES=true 后 python -m http.server -d public 8080
 ```
 勿提交 `public/`、`output/`、`data/`、`config/subscriptions.yaml`。
-
-<!-- STATS:BEGIN -->
-## 运行统计（每次运行自动替换，勿手改）
-
-- 更新时间：2026-12-15 12:09 UTC
-- 订阅源：source-1 ok 2407, source-2 ok 345, source-3 ok 493, source-4 ok 500, source-5 ok 60
-- 收集 3805 / 去重 3354 / 实测 3354
-- 四站全可达并通过筛选：520 个；发布 520 个
-- 发布节点延迟（四目标平均）：最快 125 ms / 平均 473 ms / 最慢 798 ms
-<!-- STATS:END -->
 
 ## 限制与安全
 
