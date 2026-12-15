@@ -52,8 +52,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          RELEASE="$(curl -fsSL https://api.github.com/repos/MetaCubeX/mihomo/releases/latest)"
-          URL="$(python -c 'import json,re,sys; d=json.loads(sys.argv[1]); a=[x["browser_download_url"] for x in d["assets"] if re.search(r"mihomo-linux-amd64.*\.gz$", x["name"])]; print(a[0] if a else "")' "$RELEASE")"
+          curl -fsSL https://api.github.com/repos/MetaCubeX/mihomo/releases/latest -o release.json
+          URL="$(python -c 'import json,re; d=json.load(open("release.json",encoding="utf-8")); a=[x["browser_download_url"] for x in d["assets"] if re.search(r"mihomo-linux-amd64.*\.gz$", x["name"])]; print(a[0] if a else "")')"
           test -n "$URL" || { echo "No Linux AMD64 Mihomo gzip asset found"; exit 1; }
           curl -fL "$URL" -o mihomo.gz
           gunzip mihomo.gz
