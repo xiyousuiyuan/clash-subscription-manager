@@ -1,0 +1,13 @@
+# Copy to config/subscriptions.yaml for local runs.
+# In GitHub Actions, keep URLs in repository secrets and expose them as
+# SUB_URL_1, SUB_URL_2, ... environment variables instead.
+subscriptions:
+  - name: source-1
+    url_env: SUB_URL_1
+    enabled: true
+  - name: source-2
+    url_env: SUB_URL_2
+    enabled: true
+  - name: source-3
+    url_env: SUB_URL_3
+    enabled: true

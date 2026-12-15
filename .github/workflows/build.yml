@@ -1,0 +1,107 @@
+name: Build and publish to GitHub Pages
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */6 * * *"
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "config/settings.yaml"
+      - ".github/workflows/build.yml"
+
+# Minimum permissions for the official GitHub Pages deployment flow.
+# contents: read  -> checkout the public repo
+# pages: write    -> deploy the Pages artifact
+# id-token: write -> OIDC token required by actions/deploy-pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Serialize Pages deployments; never cancel a run mid-deploy.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      SUB_URL_1: ${{ secrets.SUB_URL_1 }}
+      SUB_URL_2: ${{ secrets.SUB_URL_2 }}
+      SUB_URL_3: ${{ secrets.SUB_URL_3 }}
+      SUB_URL_4: ${{ secrets.SUB_URL_4 }}
+      SUB_URL_5: ${{ secrets.SUB_URL_5 }}
+      PUBLISH_TO_PAGES: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Download Mihomo
+        shell: bash
+        run: |
+          set -euo pipefail
+          RELEASE="$(curl -fsSL https://api.github.com/repos/MetaCubeX/mihomo/releases/latest)"
+          URL="$(python -c 'import json,re,sys; d=json.loads(sys.argv[1]); a=[x["browser_download_url"] for x in d["assets"] if re.search(r"mihomo-linux-amd64.*\.gz$", x["name"])]; print(a[0] if a else "")' "$RELEASE")"
+          test -n "$URL" || { echo "No Linux AMD64 Mihomo gzip asset found"; exit 1; }
+          curl -fL "$URL" -o mihomo.gz
+          gunzip mihomo.gz
+          chmod +x mihomo
+          echo "$GITHUB_WORKSPACE" >> "$GITHUB_PATH"
+          echo "MIHOMO_BIN=$GITHUB_WORKSPACE/mihomo" >> "$GITHUB_ENV"
+
+      # Persist failure/recovery counters between runs without external storage.
+      # A run-unique key always saves; restore-keys pulls the most recent state.
+      - name: Restore node state
+        uses: actions/cache@v4
+        with:
+          path: data/node_state.json
+          key: node-state-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            node-state-
+
+      # Optional unguessable subscription path. PAGES_SUB_TOKEN is a secret and
+      # is masked in logs; never echo the composed path on a public repo.
+      - name: Compute publish path
+        shell: bash
+        env:
+          PAGES_SUB_TOKEN: ${{ secrets.PAGES_SUB_TOKEN }}
+        run: |
+          if [ -n "$PAGES_SUB_TOKEN" ]; then
+            echo "PUBLISH_SUB_PATH=sub/$PAGES_SUB_TOKEN/config.yaml" >> "$GITHUB_ENV"
+          else
+            echo "PUBLISH_SUB_PATH=config.yaml" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build and test
+        run: PYTHONPATH=src python -m clash_aggregator.main
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Upload non-secret diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-report
+          path: output/report.json
+          if-no-files-found: ignore
+          retention-days: 7

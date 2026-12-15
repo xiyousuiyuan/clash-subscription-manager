@@ -1,0 +1,8 @@
+.env
+config/subscriptions.yaml
+data/
+output/
+public/
+*.log
+__pycache__/
+.venv/

@@ -1,0 +1,42 @@
+import re, yaml
+from .util import safe_name
+
+def region(name):
+    s = name.lower()
+    if any(x in s for x in ["香港", "hong kong", "hongkong", " hk-", "hk " ]): return "香港节点"
+    if any(x in s for x in ["台湾", "taiwan", " taipei", "tw-", "tw " ]): return "台湾节点"
+    if any(x in s for x in ["日本", "japan", "tokyo", "osaka", "jp-", "jp " ]): return "日本节点"
+    if any(x in s for x in ["新加坡", "singapore", "sg-", "sg " ]): return "新加坡节点"
+    if any(x in s for x in ["美国", "united states", " usa", "us-", "us " , " los angeles", " san jose"]): return "美国节点"
+    return "其他地区"
+
+def build_config(nodes, settings):
+    names = [n["name"] for n in nodes]
+    groups = []
+    all_names = names[:]
+    groups.append({"name": "节点选择", "type": "select",
+                   "proxies": ["自动选择", "香港节点", "台湾节点", "日本节点",
+                               "新加坡节点", "美国节点", "其他地区", "全部节点", "DIRECT"]})
+    groups.append({"name": "自动选择", "type": "url-test", "proxies": all_names,
+                   "url": settings["mihomo"]["test_url"], "interval": settings["output"]["interval_seconds"],
+                   "tolerance": settings["output"]["tolerance_ms"], "timeout": settings["mihomo"]["timeout_ms"]})
+    for group in ["香港节点", "台湾节点", "日本节点", "新加坡节点", "美国节点", "其他地区"]:
+        subset = [n["name"] for n in nodes if region(n["name"]) == group]
+        if subset:
+            groups.append({"name": group, "type": "url-test", "proxies": subset,
+                           "url": settings["mihomo"]["test_url"], "interval": settings["output"]["interval_seconds"],
+                           "tolerance": settings["output"]["tolerance_ms"]})
+        else:
+            groups.append({"name": group, "type": "select", "proxies": ["DIRECT"]})
+    groups.append({"name": "全部节点", "type": "select", "proxies": all_names or ["DIRECT"]})
+    return {
+        "mixed-port": 7890, "allow-lan": False, "mode": "rule",
+        "log-level": "warning", "ipv6": False,
+        "dns": {"enable": True, "enhanced-mode": "fake-ip",
+                "nameserver": ["223.5.5.5", "119.29.29.29"]},
+        "proxies": nodes, "proxy-groups": groups,
+        "rules": ["MATCH,节点选择"]
+    }
+
+def dump_config(config):
+    return yaml.safe_dump(config, allow_unicode=True, sort_keys=False)

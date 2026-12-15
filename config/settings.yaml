@@ -1,0 +1,31 @@
+# Values can be overridden with environment variables.
+mihomo:
+  test_url: "https://www.gstatic.com/generate_204"
+  timeout_ms: 7000
+  test_workers: 25
+  max_latency_ms: 800
+  controller_port: 19090
+  log_level: "warning"
+
+filter:
+  # Nodes need this many consecutive successful runs before re-entering output.
+  recovery_successes: 2
+  # Nodes are quarantined after this many consecutive failed runs.
+  max_failures: 3
+  # Set to 0 to disable the latency ceiling.
+  max_output_nodes: 300
+
+output:
+  config_name: "Clash Subscription Manager"
+  interval_seconds: 300
+  tolerance_ms: 80
+  proxy_groups:
+    - "节点选择"
+    - "自动选择"
+    - "香港节点"
+    - "台湾节点"
+    - "日本节点"
+    - "新加坡节点"
+    - "美国节点"
+    - "其他地区"
+    - "全部节点"
