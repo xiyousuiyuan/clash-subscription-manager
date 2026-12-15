@@ -37,6 +37,12 @@ def _transport(node, params):
         params["type"] = "grpc"; _grpc_params(node, params)
     elif net == "h2":
         params["type"] = "http"; _h2_params(node, params)
+    elif net == "xhttp":
+        opts = node.get("xhttp-opts") or {}
+        params["type"] = "xhttp"
+        if opts.get("host"): params["host"] = opts["host"]
+        params["path"] = opts.get("path", "/")
+        if opts.get("mode"): params["mode"] = opts["mode"]
     elif net in ("tcp", "raw"):
         params["type"] = "tcp"
         header = (node.get("tcp-opts") or {}).get("header") or {}
@@ -72,7 +78,9 @@ def _vmess(node):
     if node.get("reality-opts") or not node.get("uuid"):
         return None
     net = node.get("network", "tcp")
-    if net not in ("tcp", "ws", "grpc", "h2"):
+    if net == "raw":
+        net = "tcp"
+    if net not in ("tcp", "ws", "grpc", "h2", "http"):
         return None
     host, path = "", ""
     if net == "ws":
@@ -83,6 +91,11 @@ def _vmess(node):
         path = (node.get("grpc-opts") or {}).get("grpc-service-name", "")
     elif net == "h2":
         opts = node.get("h2-opts") or {}
+        hosts = opts.get("host") or []
+        host = hosts[0] if hosts else ""
+        path = opts.get("path", "/")
+    elif net == "http":
+        opts = node.get("http-opts") or {}
         hosts = opts.get("host") or []
         host = hosts[0] if hosts else ""
         path = opts.get("path", "/")
