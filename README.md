@@ -24,7 +24,7 @@ Python + Mihomo 订阅聚合流水线：收集授权订阅 → 解析 → 去重
 - 分组：`自动选择`(url-test)、`速度排序`(select，按实测速度升序)、区域组、`全部节点`。
 - 内置分流规则：私有网段与 GEOSITE/GEOIP 中国域名/IP 直连，其余走`节点选择`；geo 数据自动更新。
 - 同步生成 v2ray 订阅（base64 分享链接），与 Clash 配置同目录发布，节点与排序一致。
-- 每 2 小时 + push + 手动触发；每次运行把统计写回本文「运行统计」章节。
+- 外部 cron（cron-job.org）每 2 小时触发为主，GitHub schedule 每 6 小时兜底，另加 push + 手动触发；每次运行把统计写回本文「运行统计」章节。
 
 ## 架构
 
@@ -62,7 +62,7 @@ Settings → Pages → Source 选 **GitHub Actions**；对 fork/首次贡献者�
 ## 部署与客户端
 
 1. 公开仓库（默认分支 main）→ Settings → Pages → Source: GitHub Actions。
-2. 配置 secrets → Actions → Run workflow（亦每 2 小时自动）。
+2. 配置 secrets → Actions → Run workflow（外部 cron 每 2 小时为主，GitHub schedule 每 6 小时兜底）。
 3. 订阅 URL：`https://<user>.github.io/<repo>/config.yaml`（有 token 则 `/sub/<token>/config.yaml`）。勿公开贴带 token 的 URL。
 - Windows：Clash Verge Rev → Profiles → New → Remote，粘贴 URL，设更新间隔。
 - Android：FlClash → 添加远程配置，同一 URL。拉取失败则经可信通道下载后本地导入；勿关 TLS 校验。
