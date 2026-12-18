@@ -1,4 +1,4 @@
-import json, os, yaml
+import json, os, time, yaml
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from .collector import collect
@@ -10,6 +10,7 @@ from .v2ray import build_subscription
 from .storage import publish
 
 def main():
+    t0 = time.monotonic()
     settings = yaml.safe_load(Path("config/settings.yaml").read_text(encoding="utf-8"))
     Path("output").mkdir(exist_ok=True)
     # Prior node state is restored into data/node_state.json by the workflow's
@@ -90,6 +91,7 @@ def main():
     if kept:
         lats = [x[1] for x in kept]
         print(f"发布节点延迟（四目标平均）：最快 {min(lats)} ms / 平均 {int(sum(lats) / len(lats))} ms / 最慢 {max(lats)} ms")
+    print(f"运行耗时：{int(time.monotonic() - t0)} 秒")
     if not final_nodes:
         raise SystemExit("No nodes passed the quality filter; previous published config remains untouched.")
     if os.getenv("PUBLISH_TO_PAGES", "true").lower() == "true":

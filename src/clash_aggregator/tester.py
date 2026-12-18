@@ -42,25 +42,20 @@ def test_nodes(nodes, settings):
                     name = node["name"]
                     delays = []
                     for url in test_urls:
-                        # Single probes are flaky (transitive packet loss can
-                        # fail one target on an otherwise healthy node); retry
-                        # once before disqualifying.
-                        delay = 0
-                        for _ in range(2):
-                            try:
-                                r = client.get(
-                                    f"{base}/proxies/{quote(name, safe='')}/delay",
-                                    params={"url": url, "timeout": timeout}
-                                )
-                                r.raise_for_status()
-                                delay = int(r.json().get("delay", 0))
-                            except Exception:
-                                delay = 0
-                            if delay > 0:
-                                break
-                        if delay <= 0:
+                        try:
+                            r = client.get(
+                                f"{base}/proxies/{quote(name, safe='')}/delay",
+                                params={"url": url, "timeout": timeout}
+                            )
+                            r.raise_for_status()
+                            delay = int(r.json().get("delay", 0))
+                            if delay <= 0:
+                                return {"name": name, "ok": False, "latency_ms": None}
+                            delays.append(delay)
+                        except Exception:
+                            # Unreachable on any target disqualifies the node;
+                            # stop early so dead nodes cost only one timeout.
                             return {"name": name, "ok": False, "latency_ms": None}
-                        delays.append(delay)
                     mean = int(sum(delays) / len(delays))
                     return {"name": name, "ok": True, "latency_ms": mean}
 
