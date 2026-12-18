@@ -1,4 +1,5 @@
 import json, os, yaml
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from .collector import collect
 from .util import fingerprint, safe_name
@@ -82,11 +83,17 @@ def main():
     }
     Path("output/report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     save_state(state)
+    now = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M:%S")
+    print(f"更新时间（北京时间）：{now}")
+    print(f"收集 {len(raw_nodes)} / 去重 {len(candidates)} / 实测 {len(results)}")
+    print(f"四站全可达并通过筛选：{passed} 个；发布 {len(final_nodes)} 个")
+    if kept:
+        lats = [x[1] for x in kept]
+        print(f"发布节点延迟（四目标平均）：最快 {min(lats)} ms / 平均 {int(sum(lats) / len(lats))} ms / 最慢 {max(lats)} ms")
     if not final_nodes:
         raise SystemExit("No nodes passed the quality filter; previous published config remains untouched.")
     if os.getenv("PUBLISH_TO_PAGES", "true").lower() == "true":
         publish(config_text, report, v2ray_text)
-    print(f"Published {len(final_nodes)} nodes.")
 
 if __name__ == "__main__":
     main()

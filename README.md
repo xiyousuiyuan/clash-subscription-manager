@@ -51,7 +51,7 @@ Python + Mihomo 订阅聚合流水线：收集授权订阅 → 解析 → 去重
 - `mihomo.test_urls`：发布前实测目标列表（全可达才入选）；用同域轻量路径（generate_204/robots.txt）加速实测，可达性语义不变；`test_url` 为客户端 url-test 复测目标。
 - `mihomo.max_latency_ms`(800)：延迟上限，0 关闭；`timeout_ms`、`test_workers`(≤50)。
 - `filter.max_failures`(3) / `recovery_successes`(2)：隔离与恢复阈值。
-- `filter.max_output_nodes`(1000)：发布上限，0 不限。
+- `filter.max_output_nodes`(2000)：发布上限，0 不限。
 - `output.interval_seconds` / `tolerance_ms`：url-test 复测间隔与容差。
 
 **环境变量**：`PUBLISH_TO_PAGES`(true)、`PUBLISH_SUB_PATH`(config.yaml)、`PAGES_DIR`(public)、`MIHOMO_BIN`、`SUB_URL_n`。
