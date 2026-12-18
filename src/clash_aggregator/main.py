@@ -17,6 +17,14 @@ def main():
     # actions/cache step; on a fresh checkout load_state() simply returns {}.
     state = load_state()
     raw_nodes, sources = collect()
+    # Local runs re-test the previous local output alongside the fresh pool so
+    # known-good nodes survive pool rotation; CI never sets this env.
+    if os.getenv("MERGE_PREVIOUS_LOCAL", "").lower() == "true":
+        prev_path = os.getenv("LOCAL_PREVIOUS_CONFIG", "")
+        if prev_path and Path(prev_path).exists():
+            prev_nodes = yaml.safe_load(Path(prev_path).read_text(encoding="utf-8")).get("proxies") or []
+            raw_nodes = raw_nodes + prev_nodes
+            sources.append({"source": "previous-local", "status": "ok", "nodes": len(prev_nodes)})
 
     # Normalize names and deduplicate by full protocol identity.
     unique = {}
