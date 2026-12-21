@@ -17,7 +17,6 @@ def load_sources():
             for item in cfg.get("subscriptions", []):
                 if not item.get("enabled", True): continue
                 url = os.getenv(item.get("url_env", ""), item.get("url", "")).strip()
-                print(f"DEBUG: item name={item.get('name')}, url_env={item.get('url_env')}, url={url}")
                 if url: sources.append((item.get("name", "source"), url))
         except Exception as e:
             print(f"Cannot read local subscriptions config: {e}")
@@ -26,7 +25,6 @@ def load_sources():
     for name, url in sources:
         if url not in seen:
             seen.add(url); unique.append((name, url))
-    print(f"DEBUG: load_sources returning {len(unique)} sources: {unique}")
     return unique
 
 def collect():
